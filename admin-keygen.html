@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WealthFlow | Private License Key Generator</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Outfit:wght@600;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #070a13;
+            color: #f3f4f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            width: 100%;
+            max-width: 500px;
+            background: rgba(17, 25, 45, 0.45);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+        }
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.8rem;
+            margin-bottom: 8px;
+            background: linear-gradient(135deg, #a78bfa 0%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        p {
+            font-size: 0.9rem;
+            color: #9ca3af;
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #9ca3af;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .code-box {
+            display: flex;
+            gap: 10px;
+            margin-top: 5px;
+        }
+        input[type="text"] {
+            flex-grow: 1;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            color: white;
+            font-size: 1rem;
+            font-family: monospace;
+            outline: none;
+        }
+        input[readonly] {
+            background: rgba(139, 92, 246, 0.05);
+            border-color: rgba(139, 92, 246, 0.2);
+            color: #c084fc;
+        }
+        button {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(139, 92, 246, 0.4);
+        }
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.08);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: none;
+        }
+        .sql-box {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 16px;
+            border-radius: 12px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.15);
+            margin-top: 10px;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        .nav-links {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.85rem;
+        }
+        .nav-links a {
+            color: #9ca3af;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+        .nav-links a:hover {
+            color: #8b5cf6;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>License Key Generator</h1>
+    <p>Private admin panel for <strong>Vyncus Lim</strong>. Use this tool to generate license keys after verifying TNG payments. Send the generated keys to your customers via WhatsApp.</p>
+
+    <!-- Section 1: Offline / Mock Mode Keys -->
+    <div class="form-group">
+        <label>Offline / Local Mode Key</label>
+        <p style="font-size: 0.8rem; margin-bottom: 10px; color: #6b7280;">Use this key if you are running the web app offline (without Supabase setup). Just copy and send it.</p>
+        <div class="code-box">
+            <input type="text" id="offline-key" readonly value="WF-GENERATING...">
+            <button onclick="generateOfflineKey()">Generate</button>
+        </div>
+    </div>
+
+    <!-- Section 2: Supabase Live Database Activation -->
+    <div class="form-group" style="border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 25px;">
+        <label>Supabase SQL Statement</label>
+        <p style="font-size: 0.8rem; margin-bottom: 10px; color: #6b7280;">If using live Supabase, copy this SQL query, paste it into your <strong>Supabase SQL Editor</strong>, and click "Run" to insert a valid active key in your database.</p>
+        
+        <div class="code-box">
+            <input type="text" id="db-key" readonly value="WF-KEY-123">
+            <button onclick="generateDbKey()" class="btn-secondary">New Key</button>
+        </div>
+        
+        <div class="sql-box" id="sql-statement">
+INSERT INTO public.activation_keys (key) 
+VALUES ('WF-KEY-123');
+        </div>
+        <button onclick="copySql()" style="margin-top: 12px; width: 100%;" class="btn-secondary">Copy SQL Command</button>
+    </div>
+
+    <div class="nav-links">
+        <a href="index.html">&larr; Return to WealthFlow App</a>
+    </div>
+</div>
+
+<script>
+    function makeid(length) {
+        let result = '';
+        const characters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+        const charactersLength = characters.length;
+        let counter = 0;
+        while (counter < length) {
+            result += characters.charAt(Math.floor(Math.random() * charactersLength));
+            counter += 1;
+        }
+        return result;
+    }
+
+    function generateOfflineKey() {
+        const randomStr = makeid(8);
+        const key = `WF-${randomStr}-PRO`;
+        document.getElementById('offline-key').value = key;
+        navigator.clipboard.writeText(key);
+    }
+
+    function generateDbKey() {
+        const randomStr = makeid(10);
+        const key = `WF-LIVE-${randomStr}`;
+        document.getElementById('db-key').value = key;
+        
+        const sql = `INSERT INTO public.activation_keys (key) \nVALUES ('${key}');`;
+        document.getElementById('sql-statement').innerText = sql;
+    }
+
+    function copySql() {
+        const sqlText = document.getElementById('sql-statement').innerText;
+        navigator.clipboard.writeText(sqlText);
+        alert("SQL command copied to clipboard! Paste it in your Supabase SQL editor.");
+    }
+
+    // Generate initial keys on load
+    window.onload = function() {
+        generateOfflineKey();
+        generateDbKey();
+    }
+</script>
+
+</body>
+</html>

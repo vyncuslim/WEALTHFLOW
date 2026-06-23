@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="WealthFlow - Cloud-synced Personal Finance & Wealth Intelligence Platform. Track, plan, and multiply your money.">
+    <title>WealthFlow | AI-Powered Wealth Intelligence</title>
+    
+    <!-- Premium Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Supabase JS Client CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="dark-theme">
+
+    <!-- Background Glow Blobs for Glassmorphism -->
+    <div class="glow-bg">
+        <div class="blob blob-purple"></div>
+        <div class="blob blob-emerald"></div>
+        <div class="blob blob-blue"></div>
+    </div>
+
+    <!-- 1. AUTH CONTAINER (Shown when logged out) -->
+    <div id="auth-panel" class="auth-wrapper">
+        <div class="auth-card glass-panel">
+            <div class="auth-header">
+                <div class="logo">
+                    <i data-lucide="trending-up" class="logo-icon-main"></i>
+                    <span>Wealth<span class="text-gradient">Flow</span></span>
+                </div>
+                <h2 id="auth-title">Welcome Back</h2>
+                <p id="auth-subtitle">Sign in to sync your finances to the cloud</p>
+            </div>
+            
+            <form id="auth-form" class="auth-form-fields">
+                <div class="form-group">
+                    <label for="auth-email">Email Address</label>
+                    <div class="input-icon-wrapper">
+                        <i data-lucide="mail" class="input-icon"></i>
+                        <input type="email" id="auth-email" placeholder="name@example.com" required autocomplete="email">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="auth-password">Password</label>
+                    <div class="input-icon-wrapper">
+                        <i data-lucide="lock" class="input-icon"></i>
+                        <input type="password" id="auth-password" placeholder="Min. 6 characters" required autocomplete="current-password">
+                    </div>
+                </div>
+
+                <button type="submit" id="auth-btn" class="btn btn-primary btn-block">
+                    <span>Sign In</span>
+                    <i data-lucide="arrow-right" class="btn-icon"></i>
+                </button>
+            </form>
+
+            <div class="auth-toggle">
+                <span id="auth-toggle-text">Don't have an account?</span> 
+                <a href="#" id="auth-toggle-link">Sign Up</a>
+            </div>
+            
+            <div class="auth-footer-note">
+                Secured by <span class="supabase-badge"><i data-lucide="database" class="mini-icon"></i> Supabase</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. MAIN APPLICATION SHELL (Shown when logged in) -->
+    <div id="app-shell" class="app-layout" style="display: none;">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar glass-panel">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i data-lucide="trending-up" class="logo-icon-main"></i>
+                    <span>Wealth<span class="text-gradient">Flow</span></span>
+                </div>
+                <div id="pro-badge" class="badge badge-pro" style="display: none;">PRO</div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="#dashboard" class="nav-item active" data-tab="dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#ai-coach" class="nav-item" data-tab="ai-coach">
+                    <i data-lucide="sparkles"></i>
+                    <span>AI Wealth Coach</span>
+                </a>
+                <a href="#deals" class="nav-item" data-tab="deals">
+                    <i data-lucide="gift"></i>
+                    <span>Deals & Offers</span>
+                    <span class="nav-tag tag-new">Earn</span>
+                </a>
+                <a href="#referrals" class="nav-item" data-tab="referrals">
+                    <i data-lucide="users"></i>
+                    <span>Referrals</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar">
+                        <i data-lucide="user"></i>
+                    </div>
+                    <div class="user-info">
+                        <span id="user-email-display" class="user-email">loading...</span>
+                        <span id="user-status-display" class="user-status">Free Account</span>
+                    </div>
+                </div>
+                <button id="logout-btn" class="btn btn-icon-only btn-ghost" title="Logout">
+                    <i data-lucide="log-out"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header bar -->
+            <header class="content-header">
+                <div class="header-left">
+                    <h1 id="page-title">Financial Dashboard</h1>
+                    <p class="text-muted" id="page-subtitle">Real-time assets, targets and spending overview</p>
+                </div>
+                <div class="header-right">
+                    <button id="upgrade-cta-btn" class="btn btn-glow">
+                        <i data-lucide="zap"></i>
+                        <span>Upgrade to PRO</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- 2.1 TAB CONTENT: DASHBOARD -->
+            <section id="tab-dashboard" class="tab-pane active">
+                <!-- Balance Overview Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card glass-panel card-glow-emerald">
+                        <div class="stat-header">
+                            <span class="stat-label">Net Worth</span>
+                            <div class="stat-icon icon-emerald"><i data-lucide="wallet"></i></div>
+                        </div>
+                        <h2 class="stat-value" id="net-worth-val">RM 0.00</h2>
+                        <div class="stat-footer">
+                            <span class="trend-indicator trend-up" id="net-worth-change">
+                                <i data-lucide="arrow-up-right"></i> Cloud Synced
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card glass-panel card-glow-blue">
+                        <div class="stat-header">
+                            <span class="stat-label">Monthly Income</span>
+                            <div class="stat-icon icon-blue"><i data-lucide="arrow-down-left"></i></div>
+                        </div>
+                        <h2 class="stat-value text-emerald" id="income-val">RM 0.00</h2>
+                        <div class="stat-footer">
+                            <span class="text-muted" id="income-count">0 items added</span>
+                        </div>
+                    </div>
+
+                    <div class="stat-card glass-panel card-glow-rose">
+                        <div class="stat-header">
+                            <span class="stat-label">Monthly Expenses</span>
+                            <div class="stat-icon icon-rose"><i data-lucide="arrow-up-right"></i></div>
+                        </div>
+                        <h2 class="stat-value text-rose" id="expenses-val">RM 0.00</h2>
+                        <div class="stat-footer">
+                            <span class="text-muted" id="expenses-count">0 items added</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Interactive Core -->
+                <div class="dashboard-grid">
+                    <!-- Left: Graphs & Transactions Form -->
+                    <div class="dashboard-left">
+                        <div class="card glass-panel chart-card-container">
+                            <div class="card-header">
+                                <h3>Net Worth Growth</h3>
+                                <div class="chart-actions">
+                                    <span class="chart-tag">Cumulative Flow</span>
+                                </div>
+                            </div>
+                            <div class="card-body chart-wrapper-inner">
+                                <canvas id="netWorthChart"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Add Transaction Card -->
+                        <div class="card glass-panel">
+                            <div class="card-header">
+                                <h3>Log Transaction</h3>
+                                <p class="card-desc">Instantly records to your Supabase Cloud Database</p>
+                            </div>
+                            <div class="card-body">
+                                <form id="transaction-form" class="transaction-grid-form">
+                                    <div class="form-group">
+                                        <label for="tx-description">Description</label>
+                                        <input type="text" id="tx-description" placeholder="e.g. Salary, Rent, KFC" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="tx-amount">Amount (RM)</label>
+                                        <input type="number" id="tx-amount" step="0.01" min="0.01" placeholder="0.00" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="tx-type">Type</label>
+                                        <select id="tx-type">
+                                            <option value="income">Income (+)</option>
+                                            <option value="expense">Expense (-)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="tx-category">Category</label>
+                                        <select id="tx-category">
+                                            <!-- Will be populated dynamically based on Type selection -->
+                                        </select>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary tx-submit-btn">
+                                        <i data-lucide="plus-circle"></i> Add Record
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Categories & History List -->
+                    <div class="dashboard-right">
+                        <div class="card glass-panel chart-donut-card">
+                            <div class="card-header">
+                                <h3>Expense Categories</h3>
+                            </div>
+                            <div class="card-body donut-chart-wrapper">
+                                <div class="donut-canvas-container">
+                                    <canvas id="expenseCategoryChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Transactions -->
+                        <div class="card glass-panel list-card">
+                            <div class="card-header list-card-header">
+                                <h3>Recent Transactions</h3>
+                                <button id="export-csv-btn" class="btn btn-sm btn-secondary">
+                                    <i data-lucide="download"></i> Export CSV
+                                </button>
+                            </div>
+                            <div class="card-body list-body">
+                                <div id="transactions-list" class="transactions-list-container">
+                                    <!-- Dynamic rows loaded here -->
+                                    <div class="empty-state">
+                                        <i data-lucide="activity"></i>
+                                        <p>No transactions registered yet.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Savings Goals Section -->
+                <div class="card glass-panel goals-card">
+                    <div class="card-header">
+                        <h3>Financial Goals & Milestones</h3>
+                        <p class="card-desc">Track and save for your big dreams</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="goals-grid" id="goals-container">
+                            <!-- Goal 1 -->
+                            <div class="goal-item">
+                                <div class="goal-info">
+                                    <span class="goal-name">Emergency Fund</span>
+                                    <span class="goal-progress-text" id="goal-1-progress">RM 0.00 / RM 10,000</span>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-bar bar-purple" id="goal-1-bar" style="width: 0%;"></div>
+                                </div>
+                            </div>
+                            <!-- Goal 2 -->
+                            <div class="goal-item">
+                                <div class="goal-info">
+                                    <span class="goal-name">New Tech (Laptop/Phone)</span>
+                                    <span class="goal-progress-text" id="goal-2-progress">RM 0.00 / RM 5,000</span>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-bar bar-emerald" id="goal-2-bar" style="width: 0%;"></div>
+                                </div>
+                            </div>
+                            <!-- Goal 3 -->
+                            <div class="goal-item">
+                                <div class="goal-info">
+                                    <span class="goal-name">Travel & Holidays</span>
+                                    <span class="goal-progress-text" id="goal-3-progress">RM 0.00 / RM 3,000</span>
+                                </div>
+                                <div class="progress-track">
+                                    <div class="progress-bar bar-blue" id="goal-3-bar" style="width: 0%;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Native Sponsor Ad Banner -->
+                <div id="native-ad-banner" class="native-ad-box glass-panel">
+                    <div class="ad-badge">SPONSORED</div>
+                    <div class="ad-content">
+                        <div class="ad-logo">
+                            <i data-lucide="coins" class="text-gradient"></i>
+                        </div>
+                        <div class="ad-text">
+                            <h4>Earn 4.8% APY on Savings - Wise Account</h4>
+                            <p>Send, spend, and save money globally. Open a multi-currency account in minutes with 0% foreign transaction markups.</p>
+                        </div>
+                    </div>
+                    <a href="https://wise.com" target="_blank" class="btn btn-sm btn-primary ad-cta-btn">Open Account</a>
+                </div>
+            </section>
+
+            <!-- 2.2 TAB CONTENT: AI WEALTH COACH -->
+            <section id="tab-ai-coach" class="tab-pane">
+                <div class="card glass-panel coach-dashboard">
+                    <!-- Locked Screen overlay for Free Tier -->
+                    <div id="ai-paywall" class="paywall-overlay">
+                        <div class="paywall-content">
+                            <div class="paywall-icon">
+                                <i data-lucide="lock" class="icon-lock-glowing"></i>
+                            </div>
+                            <h2>Unlock AI Financial Coach</h2>
+                            <p>Our intelligent system uses advanced algorithms to scan your cloud transactions database, identify waste, simulate tax savings, and offer personalized tips to build wealth.</p>
+                            <div class="paywall-perks">
+                                <div class="perk-item"><i data-lucide="check-circle" class="text-emerald"></i> Categorized Spending Audits</div>
+                                <div class="perk-item"><i data-lucide="check-circle" class="text-emerald"></i> Automated Budget Warnings</div>
+                                <div class="perk-item"><i data-lucide="check-circle" class="text-emerald"></i> Real-time Financial Scorecards</div>
+                            </div>
+                            <button class="btn btn-glow btn-lg upgrade-trigger-btn">
+                                <i data-lucide="zap"></i> Unlock WealthFlow PRO for RM 9.90
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Unlocked Coach Content -->
+                    <div class="coach-content-wrapper">
+                        <div class="coach-header-card">
+                            <div class="coach-avatar">
+                                <i data-lucide="sparkles"></i>
+                            </div>
+                            <div class="coach-intro">
+                                <h3>WealthFlow AI Coach</h3>
+                                <p>Financial analysis engine online. Below are personalized insights based on your database logs.</p>
+                            </div>
+                        </div>
+
+                        <div class="insights-grid" id="ai-insights-list">
+                            <!-- Insights get loaded here via JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2.3 TAB CONTENT: DEALS & OFFERS (Affiliate Marketplace) -->
+            <section id="tab-deals" class="tab-pane">
+                <div class="deals-intro-header">
+                    <h2>Premium Financial Offers & Deals</h2>
+                    <p class="text-muted">Exclusive sign-up bonuses. Opening these accounts supports WealthFlow's free tier!</p>
+                </div>
+
+                <div class="deals-grid" id="deals-container-list">
+                    <!-- Card 1 -->
+                    <div class="deal-card glass-panel card-glow-emerald">
+                        <div class="deal-badge">RM 10 Bonus</div>
+                        <div class="deal-logo-box">
+                            <i data-lucide="globe" class="text-emerald"></i>
+                        </div>
+                        <h3 class="deal-name">Wise Account</h3>
+                        <p class="deal-desc">International bank transfer and debit card. Get free international transfers up to RM2,500.</p>
+                        <ul class="deal-features">
+                            <li><i data-lucide="check" class="bullet-green"></i> Free RM2,500 transfers</li>
+                            <li><i data-lucide="check" class="bullet-green"></i> 4.8% APY on USD funds</li>
+                            <li><i data-lucide="check" class="bullet-green"></i> Best MYR exchange rates</li>
+                        </ul>
+                        <a href="https://wise.com" target="_blank" class="btn btn-block btn-primary deal-link-btn" data-deal="wise">Open Free Account</a>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div class="deal-card glass-panel card-glow-blue">
+                        <div class="deal-badge">Free Share</div>
+                        <div class="deal-logo-box">
+                            <i data-lucide="bar-chart-2" class="text-blue"></i>
+                        </div>
+                        <h3 class="deal-name">Moomoo Securities</h3>
+                        <p class="deal-desc">SSM licensed stock broker in Malaysia. Sign up, deposit RM 1,000, and claim 1 free Apple (AAPL) stock.</p>
+                        <ul class="deal-features">
+                            <li><i data-lucide="check" class="bullet-blue"></i> 1 Free Apple Stock</li>
+                            <li><i data-lucide="check" class="bullet-blue"></i> RM 0 commission on MY stocks</li>
+                            <li><i data-lucide="check" class="bullet-blue"></i> Real-time Nasdaq market data</li>
+                        </ul>
+                        <a href="https://www.moomoo.com" target="_blank" class="btn btn-block btn-primary deal-link-btn" data-deal="moomoo">Claim Free Share</a>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div class="deal-card glass-panel card-glow-purple">
+                        <div class="deal-badge">RM 50 Cash</div>
+                        <div class="deal-logo-box">
+                            <i data-lucide="bitcoin" class="text-purple"></i>
+                        </div>
+                        <h3 class="deal-name">Luno Bitcoin Wallet</h3>
+                        <p class="deal-desc">Securities Commission approved crypto exchange. Buy RM 250 of any crypto, get RM 50 free BTC.</p>
+                        <ul class="deal-features">
+                            <li><i data-lucide="check" class="bullet-purple"></i> RM 50 Free Bitcoin</li>
+                            <li><i data-lucide="check" class="bullet-purple"></i> Secure and fully licensed</li>
+                            <li><i data-lucide="check" class="bullet-purple"></i> Instantly buy BTC via FPX</li>
+                        </ul>
+                        <a href="https://www.luno.com" target="_blank" class="btn btn-block btn-primary deal-link-btn" data-deal="luno">Get RM 50 Free BTC</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2.4 TAB CONTENT: REFERRALS (Viral Loops) -->
+            <section id="tab-referrals" class="tab-pane">
+                <div class="referral-container glass-panel">
+                    <div class="referral-hero">
+                        <div class="ref-icon-box">
+                            <i data-lucide="users" class="icon-users-glowing"></i>
+                        </div>
+                        <h2>Invite Friends, Share Benefits</h2>
+                        <p class="text-muted">Earn RM 2.00 for every friend who signs up and registers a financial goal on WealthFlow.</p>
+                    </div>
+
+                    <div class="referral-sharing-section">
+                        <div class="form-group">
+                            <label>Your Personal Referral Link</label>
+                            <div class="referral-input-group">
+                                <input type="text" id="referral-url" value="https://wealthflow.net/join?ref=wf78392" readonly>
+                                <button id="copy-ref-btn" class="btn btn-primary">
+                                    <i data-lucide="copy"></i> Copy Link
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Referral Stats Grid -->
+                    <div class="ref-stats-grid">
+                        <div class="ref-stat-card">
+                            <span class="ref-stat-title">Total Referrals</span>
+                            <span class="ref-stat-number" id="ref-total-count">3</span>
+                        </div>
+                        <div class="ref-stat-card">
+                            <span class="ref-stat-title">Pending Checks</span>
+                            <span class="ref-stat-number" id="ref-pending-count">1</span>
+                        </div>
+                        <div class="ref-stat-card">
+                            <span class="ref-stat-title">Earnings Withdrawn</span>
+                            <span class="ref-stat-number text-emerald" id="ref-earned-count">RM 4.00</span>
+                        </div>
+                    </div>
+
+                    <!-- Referrals Registry -->
+                    <div class="ref-table-card">
+                        <h3>Referral Traffic Registry</h3>
+                        <div class="table-wrapper">
+                            <table class="ref-table">
+                                <thead>
+                                    <tr>
+                                        <th>Invited Friend</th>
+                                        <th>Date</th>
+                                        <th>Status</th>
+                                        <th>Payout Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ref-table-body">
+                                    <tr>
+                                        <td>ali***@gmail.com</td>
+                                        <td>2026-06-20</td>
+                                        <td><span class="badge badge-success">Completed</span></td>
+                                        <td>RM 2.00 (Sent to TNG)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>chong***@hotmail.com</td>
+                                        <td>2026-06-21</td>
+                                        <td><span class="badge badge-success">Completed</span></td>
+                                        <td>RM 2.00 (Sent to TNG)</td>
+                                    </tr>
+                                    <tr>
+                                        <td>sarah***@yahoo.com</td>
+                                        <td>2026-06-23</td>
+                                        <td><span class="badge badge-warning">Goal Pending</span></td>
+                                        <td>Pending validation</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- 3. TNG DUITNOW QR PAYMENT MODAL (Subscription Activator) -->
+    <div id="tng-modal" class="modal-backdrop" style="display: none;">
+        <div class="modal-card tng-styled-card">
+            <!-- Modal Header -->
+            <div class="tng-modal-header">
+                <div class="tng-brand">
+                    <img src="tng_qr.jpg" class="tng-mini-logo-placeholder" alt="TNG eWallet Logo">
+                    <span>Touch 'n Go eWallet</span>
+                </div>
+                <button id="close-tng-modal-btn" class="modal-close-x">&times;</button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="tng-modal-body">
+                <h3 class="upgrade-heading">Upgrade to WealthFlow PRO</h3>
+                <p class="upgrade-price-tag">One-time payment of <strong>RM 9.90</strong></p>
+
+                <!-- TNG QR Scan Area -->
+                <div class="tng-qr-wrapper">
+                    <div class="tng-qr-container">
+                        <!-- Laser Sweeper Animation -->
+                        <div class="laser-scanner"></div>
+                        <img src="tng_qr.jpg" class="tng-qr-image-display" alt="VYNCUS LIM DuitNow QR Code">
+                    </div>
+                    <div class="tng-merchant-name">Merchant: <strong>VYNCUS LIM</strong></div>
+                </div>
+
+                <div class="tng-instructions">
+                    <div class="step-line">
+                        <span class="step-num">1</span>
+                        <p>Scan the DuitNow QR using your Touch 'n Go eWallet app or any Malaysia Banking app and transfer <strong>RM 9.90</strong>.</p>
+                    </div>
+                    <div class="step-line">
+                        <span class="step-num">2</span>
+                        <p>Click below to notify us via WhatsApp for instant approval.</p>
+                    </div>
+                </div>
+
+                <!-- Action Button for WhatsApp -->
+                <a href="#" id="wa-verification-btn" target="_blank" class="btn btn-tng-wa">
+                    <i data-lucide="message-circle"></i>
+                    <span>Send Payment Proof (WhatsApp)</span>
+                </a>
+
+                <!-- Step 3: Activation Code Redemption -->
+                <div class="activation-redeem-container">
+                    <label for="activation-code-input">Step 3: Enter the License Key sent to your WhatsApp</label>
+                    <div class="activation-input-row">
+                        <input type="text" id="activation-code-input" placeholder="e.g. WF-PRO-XXXXX" autocomplete="off">
+                        <button id="submit-activation-code-btn" class="btn btn-primary">Redeem</button>
+                    </div>
+                    <p id="redeem-feedback" class="redeem-feedback-msg"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Entry -->
+    <script src="app.js"></script>
+</body>
+</html>
